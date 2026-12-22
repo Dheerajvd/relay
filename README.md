@@ -16,22 +16,23 @@ and local PostgreSQL infrastructure.
 
 ## Local setup
 
+Create `.env` from the sample in [docs/environment.md](docs/environment.md).
+
 ```bash
-cp .env.example .env
 docker compose -f deployments/docker-compose.yml up -d
-export RELAY_ENV=development
-export RELAY_HTTP_ADDRESS=:8080
-export RELAY_DATABASE_URL='postgres://relay:relay_local_only@localhost:5432/relay?sslmode=disable'
 go mod tidy
+set -a && source .env && set +a
 migrate -path migrations -database "$RELAY_DATABASE_URL" up
 go run ./cmd/api
 ```
 
+The API loads `.env` from the working directory when the file is present.
+Process environment variables override values from `.env`.
+
 Check the service with `curl -i http://localhost:8080/health/live` and
 `curl -i http://localhost:8080/health/ready`.
 
-## Before publishing
+## Configuration
 
-Replace `github.com/your-org/relay` in `go.mod` and imports with the actual module path.
-The outbox, job submission API, dispatcher, RabbitMQ topology and worker runtime are
-intentionally deferred to later milestones.
+Environment keys, defaults, and the local sample are documented in
+[docs/environment.md](docs/environment.md).
